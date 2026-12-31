@@ -419,3 +419,50 @@ section { position: relative; }
 /* keep the hero label clear of the shop sign, and part names clear of each other */
 @media (max-aspect-ratio: 1/1) { .msg.centre { top: 46%; } }
 @media (max-height: 520px) and (orientation: landscape) { .msg.centre { top: 38%; } .msg.centre .over { display: none; } .tags { display: none; } }
+/* ===== cinematic layer: low-key light, focus pulls, scroll camera ===== */
+/* low-key light: shade the edges, keep the subject lit */
+.hero .pin::before, .engineering .pin::before, .bikes .stage::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.hero .pin::before { background: radial-gradient(ellipse 75% 65% at 50% 48%, transparent 45%, rgba(0,0,0,.68)); }
+.engineering .pin::before { z-index: auto; background: radial-gradient(ellipse 60% 55% at 50% 45%, transparent 40%, rgba(0,0,0,.7)); }
+.bikes .stage::after { background: radial-gradient(ellipse 80% 70% at 50% 55%, transparent 55%, rgba(0,0,0,.55)); }
+.half img { filter: brightness(.82) contrast(1.14) saturate(1.05); }
+.half::after { background: linear-gradient(transparent, rgba(0,0,0,.6) 40%, rgba(0,0,0,.92)); }
+.rider img { filter: drop-shadow(0 22px 14px rgba(60,20,0,.4)); }
+
+/* depth of field: copy and subjects pull into focus */
+.msg { filter: blur(10px); translate: 0 24px; transition: opacity .6s, visibility .6s, filter .7s var(--ease), translate .9s var(--ease); }
+.msg.on { filter: none; translate: 0 0; }
+.details { transition: opacity .6s, transform .6s var(--ease), filter .7s; }
+.details[data-on=false] { filter: blur(8px); }
+.hero-bike { animation: settle .5s var(--ease) both, focus .8s var(--ease) both; }
+@keyframes focus { from { filter: blur(9px) drop-shadow(0 18px 14px rgba(0,0,0,.28)); } }
+
+/* type in the scene: bold editorial setting over the photography */
+.half h2 { font-size: min(6.4vw, 12vh, 104px); line-height: .9; text-shadow: 0 6px 30px rgba(0,0,0,.55); }
+.caption h2 { line-height: .9; }
+
+/* scroll camera: native scroll timelines, so no script; other browsers show the still frame */
+@supports (animation-timeline: view()) {
+  .trade { view-timeline: --trade block; }
+  .engineering { view-timeline: --eng block; }
+  .footer { view-timeline: --foot block; }
+  .half img { animation: dolly linear both; animation-timeline: --trade; }
+  .half h2 { animation: rise linear both; animation-timeline: --trade; animation-range: entry 35% entry 100%; }
+  .details figure { animation: drift linear both; animation-timeline: --eng; animation-range: contain; }
+  .details figure:nth-child(2) { animation-name: drift2; }
+  .details figure:nth-child(3) { animation-name: drift3; }
+  .rider img { animation: push linear both; animation-timeline: --foot; animation-range: entry; }
+}
+@keyframes dolly { from { scale: 1.14; } 50% { scale: 1; } to { scale: 1.08; } }
+@keyframes rise { from { opacity: 0; translate: 0 50px; filter: blur(8px); } }
+@keyframes drift { from { translate: 0 18px; } to { translate: 0 -8px; } }
+@keyframes drift2 { from { translate: 0 34px; } to { translate: 0 -16px; } }
+@keyframes drift3 { from { translate: 0 52px; } to { translate: 0 -24px; } }
+@keyframes push { from { scale: .86; } to { scale: 1; } }
+
+/* phones: smaller type, no costly full-screen blur */
+@media (max-width: 1100px) { .msg { filter: none; } }
+@media (max-aspect-ratio: 1/1) { .half h2 { font-size: min(10vw, 5.2vh); } }
+@media (max-height: 520px) and (orientation: landscape) { .half h2 { font-size: 10vh; } }
+@media (prefers-reduced-motion: reduce) { .msg { filter: none; translate: 0 0; } .details[data-on=false] { filter: none; } }
+@media (max-aspect-ratio: 1/1) and (min-height: 701px) { .rider img { max-height: 20vh; } }
