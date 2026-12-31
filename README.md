@@ -1,11 +1,11 @@
-# Bikeville
+# VELTRIX MOTORS
 
 A one-page, scroll-driven motorcycle showroom (frontend only), built from the reference guide.
 The brand and bike names are fictional. No official logos are used and no affiliation is implied.
 
 ## Run it
 
-**No install:** double-click `bikeville-preview.html` (sent separately). It needs a browser with WebGL2.
+**No install:** double-click `veltrix-preview.html` (sent separately). It needs a browser with WebGL2.
 
 **Next.js** (needs Node 20+ and network access for the install):
 

@@ -14,7 +14,7 @@ export default function Preloader() {
   if (state === 'gone') return null;
   return (
     <div className={'preloader ' + state} aria-hidden="true">
-      <div className="pre-logo"><b>BIKE</b><span>VILLE</span></div>
+      <div className="pre-logo"><b>VELTRIX</b><span>MOTORS</span></div>
       <div className="pre-road" />
     </div>
   );

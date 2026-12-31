@@ -1,6 +1,6 @@
 // behaviour tests against the built preview: node tools/test.js
 const { chromium } = require('playwright'); const path = require('path');
-const URL = 'file://' + path.join(__dirname, '../dist/bikeville-preview.html');
+const URL = 'file://' + path.join(__dirname, '../dist/veltrix-preview.html');
 const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let pass = 0, fail = 0;
 const check = (name, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : ' ' + extra)); };

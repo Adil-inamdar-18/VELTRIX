@@ -44,7 +44,8 @@ export function useNear(ref: { current: Element | null }, margin = '150%') {
 // ---------- cart ----------
 export type Item = { bike: BikeId; finish: FinishId; qty: number };
 type State = { items: Item[]; open: boolean };
-const KEY = 'bikeville-cart-v1';
+const KEY = 'veltrix-cart-v1';
+const OLD_KEY = 'bikeville-cart-v1'; // read once so carts saved before the rename are kept
 const EMPTY: State = { items: [], open: false };
 let state: State = EMPTY;
 const subs = new Set<() => void>();
@@ -57,7 +58,7 @@ const same = (a: Item, bike: BikeId, finish: FinishId) => a.bike === bike && a.f
 export const cart = {
   load() {
     try {
-      const raw = JSON.parse(localStorage.getItem(KEY) || '[]');
+      const raw = JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY) ?? '[]');
       const items = (Array.isArray(raw) ? raw : []).filter((i: Item) => i && bikeById(i.bike) && i.qty > 0);
       set({ ...state, items }, false);
     } catch { /* unreadable storage: start empty */ }

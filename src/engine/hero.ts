@@ -31,7 +31,7 @@ export function heroScene(canvas: HTMLCanvasElement, ready: () => void, opts: { 
     }
     add(box(0, 4.9, 6.1, 21, 1.8, 0.5), dark);
     add(box(0, 4.9, 6.38, 8, 1.55, 0.1), orange);
-    sign('BIKEVILLE', '#fff6ea', undefined, 0, 4.9, 6.45, 7, 1.4);
+    sign('VELTRIX MOTORS', '#fff6ea', undefined, 0, 4.9, 6.45, 7, 1.4);
     add(box(0, 4.0, 6.4, 21, 0.07, 0.05), M(hex('#ffab55')));
     for (const s of [-1, 1]) {
       const pane = add(box(s * 0.725, 1.75, 6.02, 1.45, 3.45, 0.05), M(hex('#aac8d8'), { alpha: 0.22 }), doors);
@@ -57,7 +57,7 @@ export function heroScene(canvas: HTMLCanvasElement, ready: () => void, opts: { 
     add(box(0, 4.15, -7, 13.2, 0.1, 26.2), ceil);
     add(box(0, 2, -20, 13.4, 4.2, 0.2), dark);
     add(box(0, 2, -19.85, 4.6, 4, 0.1), orange);
-    sign('BIKEVILLE', '#17120e', undefined, 0, 2.7, -19.75, 4, 0.9);
+    sign('VELTRIX MOTORS', '#17120e', undefined, 0, 2.7, -19.75, 4, 0.9);
     add(box(0, 0.55, -17.5, 3.4, 1.1, 0.7), darker);
     add(box(0, 1.14, -17.5, 3.6, 0.07, 0.85), white);
     // bikes on plinths

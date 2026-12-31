@@ -47,7 +47,7 @@ export default function Riders() {
           ))}
         </div>
         <div className={'endcard' + (end ? ' on' : '')} aria-hidden={!end}>
-          <p>From your first test ride to years of after-sales service, Bikeville stands behind every bike it sells.</p>
+          <p>From your first test ride to years of after-sales service, VELTRIX MOTORS stands behind every bike it sells.</p>
           <p><strong><Odometer value={end ? '4.8★' : '0.0★'} /></strong> customer rating (demo)</p>
         </div>
         <nav className="rooms" aria-label="Gallery rooms">

@@ -10,7 +10,8 @@ export default function Header() {
   const [menu, setMenu] = useState(false);
   const [pill, setPill] = useState({ x: 0, w: 0 });
   const bar = useRef<HTMLElement>(null), nav = useRef<HTMLElement>(null), line = useRef<HTMLDivElement>(null);
-  const holdUntil = useRef(0), closeT = useRef(0);
+  const holdUntil = useRef(0), closeT = useRef(0), byHover = useRef(false);
+  const caret = useRef<HTMLButtonElement>(null), burger = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null);
   const count = cartCount(useCart().items);
 
   useEffect(() => {
@@ -35,20 +36,44 @@ export default function Header() {
   useEffect(() => {
     const place = () => {
       const a = nav.current?.querySelector<HTMLElement>(`[data-id="${cur}"]`);
-      if (a) setPill({ x: a.offsetLeft, w: a.offsetWidth });
+      // each link sits in its own positioned wrapper, so add the wrapper's offset within the nav
+      if (a) setPill({ x: a.parentElement!.offsetLeft + a.offsetLeft, w: a.offsetWidth });
     };
+    // also fires when web fonts arrive and when the nav reappears after a small-screen layout
+    const ro = new ResizeObserver(place);
+    ro.observe(nav.current!);
     place();
-    document.fonts.ready.then(place);
-    addEventListener('resize', place);
-    return () => removeEventListener('resize', place);
+    return () => ro.disconnect();
   }, [cur]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('locked-menu', menu);
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenu(false); setBikes(false); } };
+    const behind = document.querySelectorAll<HTMLElement>('main, .footer');
+    behind.forEach((el) => { el.inert = menu; });
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (menu) burger.current?.focus();
+      else if (panel.current?.contains(document.activeElement)) caret.current?.focus();
+      setMenu(false); setBikes(false);
+    };
     addEventListener('keydown', esc);
-    return () => removeEventListener('keydown', esc);
+    return () => { removeEventListener('keydown', esc); behind.forEach((el) => { el.inert = false; }); };
   }, [menu]);
+
+  // crossing the breakpoint hides the control that opened a menu, so close it
+  useEffect(() => {
+    const wide = matchMedia('(min-width: 1101px)');
+    const shut = () => { setMenu(false); setBikes(false); };
+    wide.addEventListener('change', shut);
+    return () => { wide.removeEventListener('change', shut); clearTimeout(closeT.current); };
+  }, []);
+
+  useEffect(() => {
+    if (!bikes) return;
+    const outside = (e: PointerEvent) => { if (!inDrop(e.target)) setBikes(false); };
+    addEventListener('pointerdown', outside);
+    return () => removeEventListener('pointerdown', outside);
+  }, [bikes]);
 
   const go = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -57,20 +82,49 @@ export default function Header() {
     document.documentElement.classList.remove('locked-menu');
     goTo(id);
   };
-  const enter = () => { clearTimeout(closeT.current); setBikes(true); };
-  const leave = () => { closeT.current = window.setTimeout(() => setBikes(false), 160); };
+  const inDrop = (t: EventTarget | null) => t instanceof Node && (!!panel.current?.contains(t) || !!caret.current?.parentElement?.contains(t));
+  // hover is for mice only: a tap also fires pointerenter, which would open and then toggle shut
+  const enter = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(closeT.current);
+    if (!bikes) { byHover.current = true; setBikes(true); }
+  };
+  const leave = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    closeT.current = window.setTimeout(() => { if (!panel.current?.querySelector(':focus-visible')) setBikes(false); }, 220);
+  };
+  const focusFirst = () => requestAnimationFrame(() => panel.current?.querySelector('button')?.focus());
+  const toggle = (e: React.MouseEvent) => {
+    clearTimeout(closeT.current);
+    const open = !bikes || byHover.current; // a click on a hover-opened panel keeps it open
+    byHover.current = false;
+    setBikes(open);
+    if (open && e.detail === 0) focusFirst(); // detail 0: pressed from the keyboard
+  };
+  const dropKeys = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); byHover.current = false; setBikes(true); focusFirst(); }
+    else if (e.key === 'Tab' && !e.shiftKey && bikes && e.target === caret.current) { e.preventDefault(); focusFirst(); }
+  };
+  // the panel sits outside the nav in the document, so join the two ends of the tab order
+  const panelKeys = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Tab') return;
+    const items = panel.current!.querySelectorAll('button');
+    if (e.shiftKey && e.target === items[0]) { e.preventDefault(); caret.current?.focus(); }
+    else if (!e.shiftKey && e.target === items[items.length - 1]) { e.preventDefault(); setBikes(false); nav.current?.querySelector<HTMLElement>('[data-id="riders"]')?.focus(); }
+  };
+  const blur = (e: React.FocusEvent) => { if (e.relatedTarget && !inDrop(e.relatedTarget)) setBikes(false); };
   const pick = (id: (typeof BIKES)[number]['id']) => { setBikes(false); setMenu(false); openBike(id); };
 
   return (
     <>
       <header ref={bar} className={`header${hidden && !menu && !bikes ? ' hidden' : ''}${compact ? ' compact' : ''}`}>
-        <a href="#home" className="logo" onClick={go('home')} aria-label="Bikeville, home"><b>BIKE</b>VILLE</a>
+        <a href="#home" className="logo" onClick={go('home')} aria-label="VELTRIX MOTORS, home"><b>VELTRIX</b>MOTORS</a>
         <nav ref={nav} aria-label="Main">
           <span className="pill" style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} />
           {NAV.map(([id, name]) => (
-            <span key={id} className="navi" onPointerEnter={id === 'bikes' ? enter : undefined} onPointerLeave={id === 'bikes' ? leave : undefined}>
+            <span key={id} className="navi" {...(id === 'bikes' && { onPointerEnter: enter, onPointerLeave: leave, onKeyDown: dropKeys, onBlur: blur })}>
               <a data-id={id} href={'#' + id} className={cur === id ? 'on' : ''} aria-current={cur === id ? 'true' : undefined} onClick={go(id)}>{name}</a>
-              {id === 'bikes' && <button className="caret" aria-label="Show all bikes" aria-expanded={bikes} onClick={() => setBikes(!bikes)}>▾</button>}
+              {id === 'bikes' && <button ref={caret} className="caret" aria-label="Show all bikes" aria-expanded={bikes} aria-controls={bikes ? 'bikepanel' : undefined} onClick={toggle}>▾</button>}
             </span>
           ))}
         </nav>
@@ -79,11 +133,11 @@ export default function Header() {
           {count > 0 && <em key={count}>{count}</em>}
         </button>
         <button className="btn orange ride" onClick={go('contact')}><span>Test ride</span><i>→</i></button>
-        <button className="burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? '✕' : '☰'}</button>
+        <button ref={burger} className="burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? '✕' : '☰'}</button>
         <div className="progress" ref={line} />
       </header>
       {bikes && !menu && (
-        <div className="bikepanel" onPointerEnter={enter} onPointerLeave={leave}>
+        <div ref={panel} id="bikepanel" className="bikepanel" role="group" aria-label="All bikes" onPointerEnter={enter} onPointerLeave={leave} onKeyDown={panelKeys} onBlur={blur}>
           {BIKES.map((b) => (
             <button key={b.id} onClick={() => pick(b.id)}>
               <img src={asset(`bikes/${b.id}-3q.webp`)} alt="" loading="lazy" />

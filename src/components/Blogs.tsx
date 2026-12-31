@@ -182,7 +182,7 @@ function Viewer({ start, onClose }: { start: number; onClose: () => void }) {
         <div className="touch" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { press.current = null; }} />
         <div className="bars">{REELS.map((_, k) => <i key={k}><span ref={k === i ? bar : undefined} key={k + '-' + i} style={{ transform: `scaleX(${k < i ? 1 : 0})` }} /></i>)}</div>
         <div className="vtop">
-          <b>BV</b><span><strong>Bikeville</strong><small>{r.place}</small></span>
+          <b>VM</b><span><strong>VELTRIX MOTORS</strong><small>{r.place}</small></span>
           <button aria-label={paused ? 'Play' : 'Pause'} onClick={() => setPaused(!paused)}>{paused ? '▶' : '❚❚'}</button>
           <button aria-label={muted ? 'Sound on' : 'Mute'} aria-pressed={muted} onClick={() => setMuted(!muted)}>{muted ? '🔇' : '🔊'}</button>
           <button aria-label="Close" onClick={() => finish()}>✕</button>

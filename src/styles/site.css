@@ -49,34 +49,40 @@ section { position: relative; }
   background: rgba(247,245,242,.92); color: var(--ink); border-radius: 99px; backdrop-filter: blur(12px); box-shadow: 0 6px 30px rgba(0,0,0,.25); transition: transform .5s var(--ease), padding .3s; }
 .header.compact { padding-block: 4px; }
 .header.hidden { transform: translateY(-150%); }
-.header:focus-within { transform: none; }
+.header:has(:focus-visible) { transform: none; }
 .logo { font: 400 22px/1 Anton, Impact, sans-serif; display: flex; align-items: center; gap: 4px; margin-right: 10px; }
 .logo b { font-weight: 400; background: var(--orange); padding: 4px 7px; transform: skewX(-12deg); }
 .header nav { display: flex; position: relative; }
 .navi { display: flex; align-items: center; position: relative; z-index: 1; }
 .navi a { padding: 9px 13px; border-radius: 99px; font-weight: 600; font-size: 15px; transition: color .3s, background .3s; }
-.navi a:hover { background: rgba(0,0,0,.07); }
 .navi a.on { color: var(--white); background: transparent; }
 .pill { position: absolute; top: 2px; bottom: 2px; left: 0; border-radius: 99px; background: var(--ink); transition: transform .45s var(--ease), width .45s var(--ease); }
-.caret { margin-left: -10px; padding: 8px 6px; position: relative; }
-.navi:has(a.on) .caret { color: var(--steel); margin-left: -2px; }
-.cartbtn { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; }
-.cartbtn:hover { background: rgba(0,0,0,.08); }
+.caret { margin-left: -2px; padding: 8px 6px; position: relative; border-radius: 99px; transition: color .3s, background .3s; }
+.navi:has(a.on) .caret { color: var(--steel); }
+.cartbtn { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; transition: background .3s; }
 .cartbtn em { position: absolute; top: 2px; right: 0; background: var(--orange); border-radius: 99px; min-width: 18px; font: 700 11px/18px 'DM Sans'; animation: pop .4s var(--ease); }
 @keyframes pop { from { transform: scale(2); } }
 .header .ride { min-height: 42px; }
 .header .ride i { width: 32px; height: 32px; }
-.burger { display: none; width: 44px; height: 44px; font-size: 22px; }
+.burger { display: none; width: 44px; height: 44px; font-size: 22px; border-radius: 50%; transition: background .3s; }
 .progress { position: absolute; left: 34px; right: 34px; bottom: 0; height: 2px; background: var(--orange); transform-origin: left; transform: scaleX(0); }
 .bikepanel { position: fixed; z-index: 49; top: 76px; left: 50%; translate: -50% 0; width: min(900px, calc(100% - 24px)); display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 12px; background: var(--white); color: var(--ink); border-radius: 22px; box-shadow: 0 20px 50px rgba(0,0,0,.35); animation: drop .35s var(--ease); }
-.bikepanel button { padding: 8px 4px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; }
-.bikepanel button:hover { background: var(--bone); }
+.bikepanel button { padding: 8px 4px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; transition: background .3s; }
+.bikepanel::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 16px; } /* hover bridge to the header */
+.bikepanel button:focus-visible { background: var(--bone); }
 .bikepanel strong { font-size: 14px; } .bikepanel small { color: #555; }
 @keyframes drop { from { opacity: 0; transform: translateY(-10px); } }
-.sheet { position: fixed; inset: 0; z-index: 48; background: var(--ink); padding: 90px var(--gutter) 30px; display: flex; flex-direction: column; justify-content: center; gap: 2px; animation: drop .3s; overflow: auto; }
-.sheet a { font: 400 min(10vw, 6.6vh)/1.25 Anton, Impact, sans-serif; text-transform: uppercase; display: flex; gap: 14px; align-items: baseline; }
+.sheet { position: fixed; inset: 0; z-index: 48; background: var(--ink); padding: 90px var(--gutter) 30px; display: flex; flex-direction: column; justify-content: safe center; gap: 2px; animation: drop .3s; overflow: auto; }
+.sheet a { font: 400 min(10vw, 6.6vh)/1.25 Anton, Impact, sans-serif; text-transform: uppercase; display: flex; gap: 14px; align-items: baseline; transition: color .3s; }
 .sheet a small { font: 700 14px 'DM Sans'; color: var(--orange); }
-.sheet .btn { margin-top: 18px; align-self: flex-start; }
+.sheet .btn { margin-top: 18px; align-self: flex-start; flex: none; }
+/* header hover only where a pointer can hover, so taps leave nothing stuck */
+@media (hover: hover) {
+  .navi a:not(.on):hover, .caret:hover { background: rgba(0,0,0,.07); }
+  .cartbtn:hover, .burger:hover { background: rgba(0,0,0,.08); }
+  .bikepanel button:hover { background: var(--bone); }
+  .sheet a:hover { color: var(--orange); }
+}
 
 .hero { height: 400vh; }
 .hero .poster, .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
