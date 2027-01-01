@@ -466,3 +466,23 @@ section { position: relative; }
 @media (max-height: 520px) and (orientation: landscape) { .half h2 { font-size: 10vh; } }
 @media (prefers-reduced-motion: reduce) { .msg { filter: none; translate: 0 0; } .details[data-on=false] { filter: none; } }
 @media (max-aspect-ratio: 1/1) and (min-height: 701px) { .rider img { max-height: 20vh; } }
+
+/* ===== small and short screens ===== */
+/* shade behind the bike section title so it reads over the lit wall */
+@media (max-aspect-ratio: 19/20) { .bikes .pin:not(.conf) .stage::after { background: linear-gradient(rgba(0,0,0,.72), transparent 36%), radial-gradient(ellipse 100% 80% at 50% 55%, transparent 60%, rgba(0,0,0,.5)); } }
+/* keep the whole showroom sign in frame while the 3D scene loads or if it is unavailable */
+@media (max-aspect-ratio: 1/1) { .hero .poster { object-fit: contain; background: linear-gradient(#22314a 50%, #18181a 50%); } }
+@media (max-width: 480px) {
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .stats strong { font-size: 24px; } .stats small { font-size: 12px; } .stats .demo { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) and (max-height: 700px) {
+  .door, .door:first-child, .door:last-child { flex-basis: 6.8%; }
+  .door.open .inner { padding-top: 14px; }
+  .door .body { gap: 6px; } .door .body p { font-size: 13px; margin-bottom: 4px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .riders .grid { grid-template-columns: repeat(6, 1fr); grid-template-rows: 1fr; }
+  .half > div { width: 34%; } .half h2 { font-size: min(9vh, 4.6vw); } .half p { font-size: 14px; margin-bottom: 8px; }
+}
+.bikes .title, .bikes .labels button { z-index: 2; }

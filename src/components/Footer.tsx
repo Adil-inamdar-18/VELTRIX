@@ -29,7 +29,7 @@ export default function Footer() {
         <div className="road" />
         <div className="cols">
           <div><h3>Explore</h3><ul className="links">{NAV.filter(([id]) => id !== 'contact').map(([id, n]) => <li key={id}><a href={'#' + id} onClick={(e) => { e.preventDefault(); goTo(id); }}>{n}</a></li>)}</ul></div>
-          <div><h3>Location</h3><p>Austria<br />VELTRIX’s country of origin</p><p className="small">Not an official VELTRIX location.</p></div>
+          <div><h3>Location</h3><p>Austria<br />KTM’s country of origin</p><p className="small">Not an official KTM location.</p></div>
           <div><h3>Opening hours</h3><p>Mon to Fri&nbsp; 9am to 8pm<br />Sat and Sun&nbsp; 10am to 6pm</p></div>
           <div><h3>Say hello</h3><p><a href="mailto:hello@veltrix.example">hello@veltrix.example</a></p><p className="small">No social accounts for this demo brand.</p></div>
         </div>

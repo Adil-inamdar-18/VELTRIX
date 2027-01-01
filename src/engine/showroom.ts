@@ -92,12 +92,24 @@ export function showroom(canvas: HTMLCanvasElement, state: ShowroomState, onFram
   let upright = false;
   // share of the canvas hidden behind the configurator panel (right side or bottom)
   let coverX = 0, coverY = 0, measured = false;
+  // portrait: choose where each bike sits on screen, then find that point on the floor,
+  // so the five rows clear the title and each other on any phone shape
+  const AIM = 1.8, LIFT = 0.72;
+  const portraitSlot = (i: number) => {
+    const aspect = r.w / r.h, h = canvas.clientHeight || 800;
+    const d = Math.max(15, 9.5 / aspect), ey = d * LIFT, t = Math.tan((36 * Math.PI) / 360);
+    const top = Math.max(0.36, 235 / h), bottom = 1 - 66 / h;
+    const ndc = 1 - 2 * (top + ((bottom - top) * i) / 4);
+    const off = Math.atan(ndc * t), down = Math.atan((ey - 0.6) / d) - off;
+    const halfW = (ey / Math.sin(down)) * Math.cos(off) * t * aspect;
+    return { x: halfW * [-0.46, 0.46, -0.46, 0.46, -0.1][i], z: AIM + d - ey / Math.tan(down), yaw: -0.4 };
+  };
   const layout = () => {
     r.resize(); measured = false;
     upright = r.w / r.h < 0.95;
     slots.length = 0;
     order.forEach((_, i) => {
-      if (upright) slots.push({ x: [-1.5, 1.5, -1.5, 1.5, -0.2][i], z: [-5, -2.4, 0.2, 2.8, 5.6][i], yaw: -0.4 });
+      if (upright) slots.push(portraitSlot(i));
       else slots.push({ x: (i - 2) * 2.75, z: [0.9, -0.9, 1.1, -0.9, 0.9][i], yaw: -0.65 });
     });
   };
@@ -151,7 +163,7 @@ export function showroom(canvas: HTMLCanvasElement, state: ShowroomState, onFram
     // camera
     const aspect = r.w / r.h;
     const lineDist = upright ? Math.max(15, 9.5 / aspect) : Math.max(13.5, 29 / aspect);
-    const lineEye: V3 = [sway, upright ? lineDist * 0.62 : 3.3, lineDist], lineAt: V3 = [0, upright ? 0.6 : 0.95, 0];
+    const lineEye: V3 = [sway, upright ? lineDist * LIFT : 3.3, lineDist + (upright ? AIM : 0)], lineAt: V3 = [0, upright ? 0.6 : 0.95, upright ? AIM : 0];
     const seen = (aspect * (1 - coverX)) / (1 - coverY);
     const confDist = 4.6 / Math.min(1.15, Math.max(0.55, seen)) / (1 - coverY);
     const a = drag * 0.75 + sway * 0.3;
@@ -206,7 +218,8 @@ export function showroom(canvas: HTMLCanvasElement, state: ShowroomState, onFram
     r.clearDepth();
     r.draw(back); for (const d of slats) r.draw(d);
     r.draw(floor);
-    for (const d of rails) r.draw(d);
+    // on portrait the ceiling rails would cross the title, so they only appear once a bike is chosen
+    if (!upright || f > 0.5) for (const d of rails) r.draw(d);
     if (f > 0.02) for (const d of num.draws) r.draw(d);
     for (const [i, s] of slots.entries()) r.draw({ mesh: slotMesh, mat: slotMat, model: chain(translate(s.x, 0, s.z), rotY(s.yaw)), fade: 1 - f });
     for (const it of items) { placeBike(models[it.i], it.m, it.fade); for (const d of bikeDraws(models[it.i])) if (d.shadow) r.draw(d, 'shadow'); }
