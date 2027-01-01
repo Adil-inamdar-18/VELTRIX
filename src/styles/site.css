@@ -486,3 +486,13 @@ section { position: relative; }
   .half > div { width: 34%; } .half h2 { font-size: min(9vh, 4.6vw); } .half p { font-size: 14px; margin-bottom: 8px; }
 }
 .bikes .title, .bikes .labels button { z-index: 2; }
+
+/* Types doors: keep text clear of the slanted edges and of the end doors' off-screen 4% */
+@media (min-aspect-ratio: 101/100) {
+  .door.open .inner { padding-left: calc(5% + 5.3svh + 16px); padding-right: calc(5% + 5.3svh + 16px); }
+  .door:first-child .inner { padding-left: calc(7% + 4vw); }
+  .door:last-child .inner { padding-right: calc(7% + 4vw); }
+  .door.open:first-child .inner { padding-left: calc(5% + 4vw + 5.3svh + 16px); }
+  .door.open:last-child .inner { padding-right: calc(5% + 4vw + 5.3svh + 16px); }
+}
+@media (min-aspect-ratio: 101/100) and (max-width: 1300px) { .door:not(.open) .dname { font-size: 1.7vw; } }
