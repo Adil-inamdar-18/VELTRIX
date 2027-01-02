@@ -40,6 +40,7 @@ const check = (name, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok 
   await p.click('[aria-label="Close cart"]');
   await p.focus('.labels [data-id=dart]'); await p.keyboard.press('Enter'); await wait(p);
   await p.click('.panel .btn');
+  await p.waitForTimeout(900);
   check('add to cart turns into View cart', (await p.textContent('.panel .btn')).includes('View cart'));
   await p.click('.swatches button:nth-child(2)'); await p.click('.panel .btn'); await p.click('.panel .btn'); await wait(p);
   const total = () => p.getAttribute('.cart footer .odo', 'aria-label');
@@ -54,7 +55,7 @@ const check = (name, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok 
   await p.focus('.cartbtn'); await p.keyboard.press('Enter'); await p.click('.cart li:first-child button.text:has-text("Edit")'); await wait(p, 1500);
   check('Edit reopens that bike and finish', (await p.textContent('.panel h3')) === 'Dart RC 390' && await p.getAttribute('.swatches button:nth-child(4)', 'aria-checked') === 'true');
   await p.click('.back'); await p.focus('.cartbtn'); await p.keyboard.press('Enter');
-  await p.click('.cart li:first-child button.text:has-text("Remove")'); await p.click('.cart li:first-child button.text:has-text("Remove")');
+  await p.click('.cart li:first-child button.hold', { delay: 900 }); await p.click('.cart li:first-child button.hold', { delay: 900 });
   check('remove all returns to empty state', (await p.textContent('.cart')).includes('Nothing here yet'));
   await p.keyboard.press('Escape');
   await p.context().close();

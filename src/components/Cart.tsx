@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { FINISHES, bikeById, rupees } from '../lib/data';
 import { asset, cart, cartTotal, goTo, openBike, useCart } from '../lib/app';
 import { Button, Odometer } from './Text';
+import { HoldButton, Img, tilt } from './Fx';
 
 export default function Cart() {
   const { items, open } = useCart();
@@ -28,8 +29,8 @@ export default function Cart() {
               {items.map((i) => {
                 const b = bikeById(i.bike), f = FINISHES.find((x) => x.id === i.finish)!;
                 return (
-                  <li key={i.bike + i.finish}>
-                    <img src={asset(`bikes/${b.id}-${i.finish}.webp`)} alt={`${b.name} in ${f.name}`} />
+                  <li key={i.bike + i.finish} {...tilt}>
+                    <Img src={asset(`bikes/${b.id}-${i.finish}.webp`)} alt={`${b.name} in ${f.name}`} />
                     <div>
                       <strong>{b.name}</strong><small>{f.name}</small><span>{rupees(b.price)}</span>
                       <div className="qty">
@@ -37,7 +38,7 @@ export default function Cart() {
                         <output aria-label="Quantity">{i.qty}</output>
                         <button aria-label={`One more ${b.name}`} disabled={i.qty >= 9} onClick={() => cart.qty(i.bike, i.finish, 1)}>+</button>
                         <button className="text" onClick={then(() => openBike(i.bike, i.finish))}>Edit</button>
-                        <button className="text" onClick={() => cart.remove(i.bike, i.finish)}>Remove</button>
+                        <HoldButton label={`Remove ${b.name}, ${f.name}`} onConfirm={() => cart.remove(i.bike, i.finish)}>Remove</HoldButton>
                       </div>
                     </div>
                   </li>

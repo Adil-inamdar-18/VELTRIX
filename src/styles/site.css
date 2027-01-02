@@ -496,3 +496,44 @@ section { position: relative; }
   .door.open:last-child .inner { padding-right: calc(5% + 4vw + 5.3svh + 16px); }
 }
 @media (min-aspect-ratio: 101/100) and (max-width: 1300px) { .door:not(.open) .dname { font-size: 1.7vw; } }
+/* ---------- interaction layer ---------- */
+/* magnetic offset uses `translate`, so the :active press scale is no longer overridden */
+.btn { transition: translate .25s var(--ease), transform .2s var(--ease), box-shadow .3s; }
+
+.looks { isolation: isolate; }
+.looks { position: relative; }
+.looks::before { content: ''; position: absolute; z-index: -1; left: 0; top: 0; bottom: 0; width: var(--gw, 0); translate: var(--gx, 0) 0; transition: translate .45s var(--ease), width .45s var(--ease); }
+.looks::before { background: var(--white); border-radius: 4px; }
+.looks button[aria-checked=true] { background: transparent; }
+.swatches button[aria-checked=true], .looks button[aria-checked=true], .rooms button.on { animation: squash .45s var(--ease); }
+@keyframes squash { 35% { scale: 1.08 .88; } 65% { scale: .97 1.04; } }
+
+.bikepanel { transform-origin: var(--ox, 50%) 0; animation: unfold .38s var(--ease); }
+@keyframes unfold { from { opacity: 0; scale: .35 .2; } }
+.sheet { animation: reveal .5s var(--ease); }
+@keyframes reveal { from { clip-path: circle(0 at calc(100% - 40px) 40px); } to { clip-path: circle(150% at calc(100% - 40px) 40px); } }
+
+.bikepanel img, .cart li img { rotate: var(--tilt, 0deg); transition: rotate .4s var(--ease), opacity .4s; }
+.skel { opacity: 0; }
+.skel.done { opacity: 1; }
+.bikepanel button, .cart li { position: relative; }
+.bikepanel button:has(.skel:not(.done))::after { content: ''; position: absolute; inset: 8px 4px 40px; border-radius: 10px; background: linear-gradient(100deg, var(--bone) 30%, var(--white) 50%, var(--bone) 70%) 0 0 / 300% 100%; animation: shimmer 1.1s linear infinite; }
+.bikepanel img { min-height: 60px; object-fit: contain; }
+@keyframes shimmer { to { background-position: -150% 0; } }
+
+.btn.working { position: relative; overflow: hidden; isolation: isolate; pointer-events: none; }
+.btn.working::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(0,0,0,.22); transform-origin: left; animation: load .8s var(--ease) both; }
+@keyframes load { from { transform: scaleX(0); } }
+
+.qty button.hold { position: relative; min-width: 96px; text-align: left; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border-radius: 0; }
+.hold::after { content: ''; position: absolute; left: 4px; right: 4px; bottom: 2px; height: 2px; background: var(--deep); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+.hold.holding::after { transform: scaleX(1); transition: transform .8s linear; }
+
+.half img { transition: filter .6s var(--ease); }
+@media (hover: hover) and (min-width: 1101px) { .trade.sell .find img, .trade.find .sell img { filter: blur(3px) brightness(.65); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .looks::before, .half img { transition: none; }
+  .swatches button, .looks button, .rooms button, .bikepanel, .sheet, .btn.working::before, .bikepanel button::after { animation: none !important; }
+}
+.duo { pointer-events: none; }

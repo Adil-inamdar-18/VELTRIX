@@ -4,6 +4,7 @@ import { asset, cart, reduced, scrollToY, sectionTop, useCart, useNear } from '.
 import { showroom, ShowroomState, LookName, Label } from '../engine/showroom';
 import { fontsReady } from '../engine/tex';
 import { Button, Headline, Odometer } from './Text';
+import { useGlide } from './Fx';
 
 export default function Bikes() {
   const sec = useRef<HTMLElement>(null), cv = useRef<HTMLCanvasElement>(null), labels = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
@@ -15,6 +16,9 @@ export default function Bikes() {
   const [sweep, setSweep] = useState(0);
   const [failed, setFailed] = useState(false);
   const { items } = useCart();
+  const looks = useGlide(look + chosen);
+  const [adding, setAdding] = useState('');
+  useEffect(() => { if (!adding) return; const t = setTimeout(() => setAdding(''), 800); return () => clearTimeout(t); }, [adding]);
   const state = useRef<ShowroomState>({ chosen: null, hover: null, finish: 'orange', look: 'studio' });
   Object.assign(state.current, { chosen, finish, look });
   const opener = useRef<HTMLElement | null>(null);
@@ -103,13 +107,15 @@ export default function Bikes() {
                 {FINISHES.map((f) => <button key={f.id} role="radio" aria-checked={finish === f.id} aria-label={f.name} style={{ background: f.hex }} onClick={() => setFinish(f.id)} />)}
               </div>
               <p className="lab"><b>Lighting</b></p>
-              <div className="looks" role="radiogroup" aria-label="Lighting">
-                {(['studio', 'sunset', 'night'] as const).map((l) => <button key={l} role="radio" aria-checked={look === l} onClick={() => setLook(l)}>{l[0].toUpperCase() + l.slice(1)}</button>)}
+              <div ref={looks} className="looks" role="radiogroup" aria-label="Lighting">
+                {(['studio', 'sunset', 'night'] as const).map((l) => <button key={l} role="radio" data-active={look === l} aria-checked={look === l} onClick={() => setLook(l)}>{l[0].toUpperCase() + l.slice(1)}</button>)}
               </div>
               <dl>{b.specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-              {inCart
+              {adding === b.id + finish
+                ? <Button className="working" aria-disabled="true">Adding to cart</Button>
+                : inCart
                 ? <Button kind="light" onClick={() => cart.open(true)}>View cart</Button>
-                : <Button onClick={() => cart.add(b.id, finish)}>Add to cart</Button>}
+                : <Button onClick={() => { cart.add(b.id, finish); setAdding(b.id + finish); }}>Add to cart</Button>}
             </>
           )}
         </aside>

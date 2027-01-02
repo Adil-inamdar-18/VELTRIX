@@ -70,10 +70,11 @@ export function Button({ children, kind = 'orange', onClick, className = '', onP
     if (e.pointerType !== 'mouse') return;
     const r = e.currentTarget.getBoundingClientRect();
     const c = (v: number) => Math.max(-9, Math.min(9, v * 0.22));
-    e.currentTarget.style.transform = `translate(${c(e.clientX - r.left - r.width / 2)}px, ${c(e.clientY - r.top - r.height / 2)}px)`;
+    if (reduced()) return;
+    e.currentTarget.style.translate = `${c(e.clientX - r.left - r.width / 2)}px ${c(e.clientY - r.top - r.height / 2)}px`;
   };
   return (
-    <button type="button" className={`btn ${kind} ${className}`} onClick={onClick} onPointerMove={move} onPointerLeave={(e: React.PointerEvent<HTMLButtonElement>) => { e.currentTarget.style.transform = ''; onPointerLeave?.(e); }} {...rest}>
+    <button type="button" className={`btn ${kind} ${className}`} onClick={onClick} onPointerMove={move} onPointerLeave={(e: React.PointerEvent<HTMLButtonElement>) => { e.currentTarget.style.translate = ''; onPointerLeave?.(e); }} {...rest}>
       <span>{children}</span>
       <i aria-hidden="true">→</i>
     </button>

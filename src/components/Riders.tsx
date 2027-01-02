@@ -3,6 +3,7 @@ import { BIKES, BikeId } from '../lib/data';
 import { asset, openBike, scrollToY, useNear, watchProgress } from '../lib/app';
 import { galleryScene, PHOTOS, Plate } from '../engine/gallery';
 import { Odometer } from './Text';
+import { useGlide } from './Fx';
 
 const ROOMS = ['Dirt', 'Track', 'Street', 'Trust'];
 
@@ -13,6 +14,7 @@ export default function Riders() {
   const [room, setRoom] = useState(0);
   const [end, setEnd] = useState(false);
   const [failed, setFailed] = useState(false);
+  const rooms = useGlide(room);
   useEffect(() => {
     if (!near) return;
     let off = () => {};
@@ -50,8 +52,8 @@ export default function Riders() {
           <p>From your first test ride to years of after-sales service, VELTRIX MOTORS stands behind every bike it sells.</p>
           <p><strong><Odometer value={end ? '4.8★' : '0.0★'} /></strong> customer rating (demo)</p>
         </div>
-        <nav className="rooms" aria-label="Gallery rooms">
-          {ROOMS.map((n, i) => <button key={n} className={room === i ? 'on' : ''} aria-current={room === i ? 'true' : undefined} onClick={() => walk(i)}>{n}</button>)}
+        <nav ref={rooms} className="rooms" aria-label="Gallery rooms">
+          {ROOMS.map((n, i) => <button key={n} data-active={room === i} className={room === i ? 'on' : ''} aria-current={room === i ? 'true' : undefined} onClick={() => walk(i)}>{n}</button>)}
         </nav>
         <div className="sr">
           <h2>Ridden by passion</h2>

@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BIKES, NAV, rupees } from '../lib/data';
 import { asset, cart, cartCount, goTo, openBike, sectionTop, useCart } from '../lib/app';
 
+import { Img, tilt } from './Fx';
+
 export default function Header() {
   const [cur, setCur] = useState('home');
   const [hidden, setHidden] = useState(false);
@@ -137,10 +139,15 @@ export default function Header() {
         <div className="progress" ref={line} />
       </header>
       {bikes && !menu && (
-        <div ref={panel} id="bikepanel" className="bikepanel" role="group" aria-label="All bikes" onPointerEnter={enter} onPointerLeave={leave} onKeyDown={panelKeys} onBlur={blur}>
+        <div ref={(el) => {
+          panel.current = el;
+          const c = caret.current?.getBoundingClientRect();
+          // offsetLeft ignores the opening scale and the -50% centring, so undo the latter
+          if (el && c) el.style.setProperty('--ox', c.left + c.width / 2 - (el.offsetLeft - el.offsetWidth / 2) + 'px');
+        }} id="bikepanel" className="bikepanel" role="group" aria-label="All bikes" onPointerEnter={enter} onPointerLeave={leave} onKeyDown={panelKeys} onBlur={blur}>
           {BIKES.map((b) => (
-            <button key={b.id} onClick={() => pick(b.id)}>
-              <img src={asset(`bikes/${b.id}-3q.webp`)} alt="" loading="lazy" />
+            <button key={b.id} {...tilt} onClick={() => pick(b.id)}>
+              <Img src={asset(`bikes/${b.id}-3q.webp`)} alt="" loading="lazy" />
               <strong>{b.name}</strong><small>{rupees(b.price)}</small>
             </button>
           ))}
